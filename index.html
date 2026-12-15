@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mind Map Pernikahan Katolik</title>
+<meta name="claude:search" content="Mind map atau tree diagram persiapan pernikahan Katolik di Indonesia: satu pusat dengan enam cabang (gereja, legal, budget, venue, tamu, waktu), tiap node satu kata dan satu kalimat, sampai tiga tingkat. Cabang bisa dibuka dan ditutup.">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--mute:#6f655b;--line:#d9cfc1}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1917;--card:#26221f;--ink:#f1ebe3;--mute:#a79c8f;--line:#4a423b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+.top{padding:20px 16px 4px;max-width:1200px;margin:auto}
+h1{font:600 24px Georgia,serif;margin:0}
+.top p{color:var(--mute);margin:4px 0 10px}
+.top button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit;margin-right:6px}
+.scroll{overflow:auto;padding:12px 16px 40px}
+ul.t{list-style:none;margin:0;padding:0 0 0 28px;position:relative}
+.root>ul.t{padding-left:0}
+ul.t ul.t{margin-left:0}
+li{position:relative;padding:4px 0;display:flex;align-items:center}
+ul.t ul.t>li::before{content:"";position:absolute;left:-18px;top:0;bottom:0;border-left:2px solid var(--c,var(--line))}
+ul.t ul.t>li:last-child::before{bottom:auto;height:calc(50% + 2px)}
+ul.t ul.t>li::after{content:"";position:absolute;left:-18px;top:50%;width:18px;border-top:2px solid var(--c,var(--line))}
+li.row{display:flex;align-items:center}
+.wrap{display:flex;align-items:center}
+.node{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:7px 11px;width:230px;flex:none;cursor:default}
+.node b{display:block;color:var(--c);font-size:14px}
+.node span{color:var(--ink);font-size:12.5px}
+.node.has{cursor:pointer}
+.node.has b::after{content:" ▸";color:var(--mute);font-size:11px}
+li.open>.wrap>.node.has b::after{content:" ▾"}
+.root .node.r{background:var(--c);color:#fff;border-color:var(--c);width:200px}
+.root .node.r b,.root .node.r span{color:#fff}
+li>ul{display:none}
+li.open>ul{display:block}
+.kids{margin-left:10px}
+</style>
+</head>
+<body>
+<div class="top"><h1>Mind Map Pernikahan Katolik</h1><p><a href="detail.html" style="color:inherit">Lihat versi detail →</a></p>
+<p>Ray & Valensia · target Sabtu 27 Nov 2027 · Rp300 jt · ±250 tamu. Klik node untuk membuka cabang.</p>
+<button id="ea">Buka semua</button><button id="ca">Tutup semua</button></div>
+<div class="scroll"><div class="root" id="root"></div></div>
+<script>
+const T={t:'Pernikahan',s:'Ray & Valensia, Nov 2027.',c:'#8a5a44',k:[
+{t:'Gereja',s:'Inti pernikahan Katolik ada di paroki.',c:'#6b8f71',k:[
+ {t:'KPP',s:'Kursus wajib, ikut sedini mungkin.',k:[{t:'Sertifikat',s:'Dibutuhkan saat pendaftaran perkawinan.'}]},
+ {t:'Kanonik',s:'Wawancara pastor di paroki mempelai wanita.',k:[{t:'Berkas',s:'Surat baptis baru, maksimal 6 bulan.'},{t:'Pengumuman',s:'Dibacakan paroki sebelum pemberkatan.'}]},
+ {t:'Liturgi',s:'Pilih bacaan, lagu, dan petugas bersama pastor.',k:[{t:'Gladi',s:'Latihan di gereja sebelum hari H.'}]}]},
+{t:'Legal',s:'Pernikahan harus tercatat di negara.',c:'#5b7fa6',k:[
+ {t:'Dokumen',s:'KTP, KK, akta lahir, surat pengantar lingkungan.'},
+ {t:'Dukcapil',s:'Catat dalam 60 hari setelah pemberkatan.',k:[{t:'Saksi',s:'Siapkan KTP dua saksi.'},{t:'Sesudah',s:'Perbarui KK dan KTP.'}]}]},
+{t:'Budget',s:'Rp300 juta dengan cadangan 10%.',c:'#c28a3a',k:[
+ {t:'Resepsi',s:'Venue dan katering Rp135 jt (45%).'},
+ {t:'Tampilan',s:'Dekor, busana, dan MUA sekitar Rp48 jt.',k:[{t:'Dekor',s:'Rp24 jt untuk gereja dan resepsi.'},{t:'Busana',s:'Rp24 jt termasuk MUA.'}]},
+ {t:'Dokumentasi',s:'Foto, video, dan hiburan sekitar Rp39 jt.',k:[{t:'Foto',s:'Rp27 jt dengan video.'},{t:'Musik',s:'Rp12 jt untuk MC dan band.'}]},
+ {t:'Lainnya',s:'Cincin, undangan, administrasi sekitar Rp48 jt.'},
+ {t:'Cadangan',s:'Rp30 jt untuk biaya tak terduga.'}]},
+{t:'Venue',s:'Kunci setelah tanggal gereja pasti.',c:'#a8628a',k:[
+ {t:'Survei',s:'Bandingkan 3-4 tempat per tamu.'},
+ {t:'Katering',s:'Tasting dan tentukan menu.',k:[{t:'Pax',s:'Tanya hitungan hadir atau dijamin.'}]},
+ {t:'Jenis',s:'Gedung mulai Rp185rb, hotel sekitar Rp650rb per tamu.'}]},
+{t:'Tamu',s:'Daftar dulu karena menentukan biaya.',c:'#b5543f',k:[
+ {t:'Daftar',s:'Gabungkan dua keluarga dan teman.'},
+ {t:'Undangan',s:'Sebar 6-8 minggu sebelum hari H.'},
+ {t:'RSVP',s:'Kirim jumlah final ke katering.'}]},
+{t:'Waktu',s:'Target Sabtu 27 Nov 2027, sebelum Adven.',c:'#4f8a8b',k:[
+ {t:'Sekarang',s:'Tanggal, gereja, dan daftar tamu.'},
+ {t:'Tengah',s:'Vendor besar, KPP, dan kanonik.'},
+ {t:'Akhir',s:'Detail, pelunasan, dan gladi.'}]}]};
+function build(n,c,d){const li=document.createElement('li');c=n.c||c;li.style.setProperty('--c',c);
+ const w=document.createElement('div');w.className='wrap';const nd=document.createElement('div');nd.className='node'+(n.k?' has':'')+(d==0?' r':'');
+ nd.innerHTML=`<b>${n.t}</b><span>${n.s}</span>`;w.appendChild(nd);li.appendChild(w);
+ if(n.k){const ul=document.createElement('ul');ul.className='t';n.k.forEach(k=>ul.appendChild(build(k,c,d+1)));li.appendChild(ul);
+  nd.onclick=()=>li.classList.toggle('open')}
+ return li}
+function layout(li){} 
+const ul=document.createElement('ul');ul.className='t';ul.appendChild(build(T,'#8a5a44',0));document.getElementById('root').appendChild(ul);
+const all=()=>[...document.querySelectorAll('#root li')];
+document.getElementById('ea').onclick=()=>all().forEach(l=>l.classList.add('open'));
+document.getElementById('ca').onclick=()=>{all().forEach(l=>l.classList.remove('open'));ul.firstChild.classList.add('open')};
+ul.firstChild.classList.add('open');
+</script>
+</body>
+</html>

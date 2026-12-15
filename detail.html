@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan Pernikahan Katolik Ray & Valensia</title>
+<meta name="claude:search" content="Halaman perencanaan pernikahan Katolik di Indonesia: timeline Gantt 12 bulan dalam 5 fase, simulasi budget Rp300 juta untuk sekitar 250 tamu dengan slider jumlah tamu, dan checklist interaktif termasuk KPP, penyelidikan kanonik, dan pencatatan sipil. Mirip wedding planner atau tracker.">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--mute:#7a7066;--line:#e8e0d4;--accent:#8a5a44;
+--p1:#6b8f71;--p2:#c28a3a;--p3:#5b7fa6;--p4:#a8628a;--p5:#b5543f}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1917;--card:#26221f;--ink:#f1ebe3;--mute:#a79c8f;--line:#3a342f;--accent:#d9a98f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font:600 28px/1.2 Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--mute);font-size:12px}
+nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:99px;cursor:pointer;font:inherit}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 10px}
+label.f{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input[type=date]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.gscroll{overflow-x:auto}
+.gantt{min-width:760px;display:grid;grid-template-columns:230px repeat(14,1fr);align-items:center;font-size:13px}
+.gh{color:var(--mute);text-align:center;font-size:11px;padding:4px 0;border-bottom:1px solid var(--line)}
+.gp{grid-column:1/-1;font-weight:600;padding:10px 0 4px;margin-top:6px}
+.gl{padding:4px 8px 4px 0;border-bottom:1px dashed var(--line);height:30px;display:flex;align-items:center}
+.gc{height:30px;border-bottom:1px dashed var(--line);display:flex;align-items:center}
+.bar{height:16px;border-radius:8px;width:100%}
+.hday{color:var(--p5);font-weight:700}
+.bud{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:170px 1fr 120px;gap:10px;align-items:center}
+.row .t{height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.row .t i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.row small{color:var(--mute);display:block;font-size:12px}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.row{grid-template-columns:1fr 90px}.row .t{grid-column:1/-1;order:3}}
+.ph{border-left:4px solid var(--c);padding-left:12px}
+.ph h3{margin:0 0 6px;font-size:16px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.ck input{margin-top:4px;accent-color:var(--c)}
+.ck.d span{text-decoration:line-through;color:var(--mute)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 10px}
+.prog i{display:block;height:100%;background:var(--c);width:0}
+ul.n li{margin-bottom:6px}
+.warn{background:#fff6e5;color:#5a4210;border:1px solid #ecd49a;border-radius:10px;padding:10px 12px;font-size:14px}
+@media(prefers-color-scheme:dark){.warn{background:#3a2f17;color:#f0dcae;border-color:#6b5524}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Plan Pernikahan Katolik</h1>
+<p class="sub">Ray & Valensia · budget Rp300 juta · ±250 tamu · area Jabodetabek · target Nov/Des 2027</p>
+
+<div class="stats">
+<div class="stat"><b>Rp300 jt</b><span>Total budget</span></div>
+<div class="stat"><b id="sGuest">250</b><span>Perkiraan tamu</span></div>
+<div class="stat"><b id="sPax">Rp540rb</b><span>Venue+katering per tamu</span></div>
+<div class="stat"><b id="sDone">0%</b><span>Checklist selesai</span></div>
+</div>
+
+<nav id="tabs">
+<button data-t="tl" class="on">Timeline</button><button data-t="bd">Budget</button><button data-t="ck">Checklist</button><button data-t="nt">Catatan</button>
+</nav>
+
+<section id="tl" class="on">
+<div class="card">
+<label class="f">Tanggal pemberkatan (H), target Nov/Des 2027:
+<input type="date" id="hdate" value="2027-11-27"> <span id="hnote" style="color:var(--mute)">contoh: Sabtu 27 Nov 2027</span></label>
+<div class="gscroll"><div class="gantt" id="gantt"></div></div>
+</div>
+<div class="card warn"><b>Soal Adven:</b> Adven 2027 mulai Minggu 28 November. Sabtu 27 Nov adalah Sabtu terakhir sebelum Adven. Tanggal di Desember jatuh di masa Adven/Natal: pemberkatan biasanya tetap bisa, tapi liturgi dan dekor gereja lebih terbatas dan jadwal gereja padat. Tanyakan ke paroki. Karena sekarang Des 2026, waktu persiapan sekitar 11 bulan, jadi Fase 1 dan 2 perlu mulai segera.</div>
+<div class="card warn">Urutan nyata: <b>tanggal & gereja dulu</b>, baru venue resepsi. Slot gereja dan hari Sabtu favorit cepat penuh, jadi konfirmasi ke sekretariat paroki sebelum bayar DP vendor apa pun.</div>
+</section>
+
+<section id="bd">
+<div class="card">
+<h2>Simulasi budget</h2>
+<label class="f">Jumlah tamu: <b id="gv">250</b>
+<input type="range" id="guests" min="100" max="400" step="10" value="250"></label>
+<div class="bud" id="bud"></div>
+<p style="margin:14px 0 0"><b>Total: Rp300.000.000</b> · cadangan 10% jangan dipakai di awal.</p>
+</div>
+<div class="card">
+<h2>Catatan realistis</h2>
+<ul class="n">
+<li><b>Venue + katering Rp135 jt = Rp540 rb per tamu</b> untuk 250 tamu. Paket gedung all-in di Jabodetabek umumnya sekitar Rp250-450 rb per tamu, hotel Rp450-800 rb. Jadi angka ini cukup untuk gedung bagus atau hotel kelas menengah, tapi tipis untuk hotel bintang 5.</li>
+<li>Venue dan katering menyedot hampir separuh budget. Tiap tambahan 10 tamu sekitar Rp5,4 jt, belum termasuk kursi dan dekor.</li>
+<li>Undangan 250 biasanya yang hadir 80-90%. Tanya katering apakah dihitung per pax hadir atau per pax dijamin.</li>
+<li>Pemberkatan di gereja relatif murah (donasi/persembahan paroki, bunga, paduan suara). Pos terbesar adalah resepsi.</li>
+<li>Angka ini estimasi umum, bukan penawaran. Minta minimal 3 penawaran per vendor besar.</li>
+<li>Cara hemat tanpa kurangi kesan: kurangi tamu 250 jadi 200 (hemat ±Rp27 jt), pilih hari Minggu atau siang, atau gabung dekor gereja dan resepsi.</li>
+</ul>
+</div>
+</section>
+
+<section id="ck"><div id="cklist"></div></section>
+
+<section id="nt">
+<div class="card"><h2>Hal khas pernikahan Katolik</h2>
+<ul class="n">
+<li><b>Mulai dari pastor paroki.</b> Pemberkatan umumnya di paroki mempelai wanita (atau yang disetujui), dan aturan rinci berbeda tiap keuskupan dan paroki, jadi tanya sekretariat paroki Valensia lebih dulu.</li>
+<li><b>Kursus Persiapan Perkawinan (KPP)</b> wajib. Jadwal tiap paroki beda, kadang akhir pekan intensif, kadang kuota terbatas. Ambil sedini mungkin.</li>
+<li><b>Penyelidikan kanonik</b> (wawancara dengan pastor) memeriksa kebebasan dan kesiapan kalian. Biasanya 3-6 bulan sebelum hari H.</li>
+<li><b>Surat baptis baru</b> dari paroki tempat baptis, umumnya berlaku maksimal 6 bulan. Minta jangan terlalu awal. Sertakan juga surat krisma jika diminta.</li>
+<li><b>Pengumuman (warta paroki)</b> dibacakan tiga kali Minggu berturut-turut sebelum pemberkatan, di paroki kedua mempelai.</li>
+<li><b>Pemberkatan dalam Misa atau Ibadat Sabda.</b> Tentukan bacaan, lagu, petugas liturgi, dan paduan suara bersama pastor. Beberapa paroki membatasi dekorasi dan fotografer di altar.</li>
+<li><b>Pencatatan sipil.</b> Setelah pemberkatan, gereja menerbitkan surat nikah, lalu dicatatkan di Dukcapil agar sah secara negara. Umumnya ada batas waktu sekitar 60 hari, cek persyaratan terbaru di Dukcapil domisili.</li>
+<li>Pastikan kalian sama-sama sudah menerima sakramen yang disyaratkan (baptis, komuni, krisma). Kalau belum krisma, tanyakan ke paroki karena ada jalurnya.</li>
+</ul></div>
+<div class="card warn">Aturan paroki, biaya donasi, dan batas waktu dokumen berbeda-beda. Anggap halaman ini kerangka kerja, lalu konfirmasi ke paroki dan Dukcapil.</div>
+<div class="card"><h2>Yang masih perlu kalian putuskan</h2>
+<ul class="n"><li>Tanggal dan paroki/gereja (kunci semua timeline di atas)</li><li>Jumlah tamu final (daftar dari dua keluarga + teman)</li><li>Resepsi di gedung, hotel, atau rumah/area terbuka</li><li>Adat yang dipakai (Jawa, Tionghoa, Batak, dll) karena menambah prosesi dan biaya</li></ul></div>
+</section>
+</div>
+
+<script>
+const PH=[
+{n:'Fase 1 · Fondasi',m:'Bulan 12-10',c:'var(--p1)',t:[
+['Tentukan tanggal & cek jadwal gereja',12,11],['Hitung tamu & daftar kasar',12,10],['Setujui budget & PIC keluarga',11,10]]},
+{n:'Fase 2 · Kunci vendor besar',m:'Bulan 10-7',c:'var(--p2)',t:[
+['Venue resepsi + DP',10,9],['Katering & tasting',9,8],['Foto & video',9,8],['MUA, busana & tim dekor',8,7],['MC, musik, paduan suara',7,6]]},
+{n:'Fase 3 · Legal & gereja',m:'Bulan 6-3',c:'var(--p3)',t:[
+['Kursus Persiapan Perkawinan (KPP)',7,4],['Surat baptis baru & dokumen',5,4],['Penyelidikan kanonik',5,3],['Pengumuman 3 minggu Minggu',2,1],['Pencatatan sipil Dukcapil',0,0.0001]]},
+{n:'Fase 4 · Detail',m:'Bulan 4-2',c:'var(--p4)',t:[
+['Cincin & seserahan',4,3],['Undangan cetak & digital',4,2],['Souvenir & dekor gereja',3,2],['Fitting busana',3,1]]},
+{n:'Fase 5 · Final',m:'Bulan 1-H',c:'var(--p5)',t:[
+['RSVP final & seating',1,1],['Pelunasan vendor & rundown',1,0],['Gladi bersih di gereja',0.3,0],['Rekonsiliasi (tobat) & hari H',0.3,0]]}
+];
+const CK=[
+['Fase 1 · Fondasi','var(--p1)',['Bicara berdua: gaya pernikahan, jumlah tamu, hal yang tidak boleh dikompromikan','Diskusi dengan orang tua kedua pihak (budget, adat, daftar tamu)','Hubungi sekretariat paroki: cek tanggal, syarat, jadwal KPP','Tetapkan tanggal dan hari cadangan','Buka rekening/dana khusus pernikahan dan catat semua biaya','Daftar tamu versi pertama dari dua keluarga']],
+['Fase 2 · Kunci vendor besar','var(--p2)',['Survei 3-4 venue dan bandingkan harga per pax','Tanda tangan kontrak venue dan bayar DP','Pilih katering, tasting, tetapkan menu','Booking fotografer dan videografer','Booking MUA dan pilih busana (gaun, jas, orang tua, among tamu)','Booking dekor, MC, musik, paduan suara gereja','Simpan semua kontrak dan bukti bayar di satu folder']],
+['Fase 3 · Legal & gereja','var(--p3)',['Daftar dan ikuti KPP, simpan surat keterangan','Minta surat baptis baru dari paroki baptis (maks ±6 bulan)','Siapkan KTP, KK, akta lahir, pas foto, surat dari lingkungan/wilayah','Wawancara penyelidikan kanonik dengan pastor','Tentukan bacaan, lagu, petugas liturgi bersama pastor','Pengumuman perkawinan 3 Minggu berturut-turut','Siapkan berkas Dukcapil untuk dicatatkan setelah pemberkatan']],
+['Fase 4 · Detail','var(--p4)',['Pesan cincin kawin dan siapkan seserahan jika dipakai','Desain dan cetak undangan, mulai sebar 6-8 minggu sebelum','Pesan souvenir','Koordinasi dekor gereja dengan sekretariat (batas bunga dan altar)','Fitting busana kedua dan ketiga','Susun rundown kasar resepsi','Pesan akomodasi dan transport keluarga luar kota']],
+['Fase 5 · Final','var(--p5)',['Konfirmasi RSVP dan jumlah pax final ke katering','Susun seating dan pembagian tugas keluarga (PIC hari H)','Pelunasan vendor sesuai kontrak','Gladi bersih di gereja','Sakramen tobat/rekonsiliasi sebelum pemberkatan','Siapkan amplop vendor, tip, dan kotak dokumen hari H','Setelah menikah: catat sipil di Dukcapil dan ganti dokumen (KK, KTP)']]
+];
+const BUD=[['Venue + katering',135,'Gedung/hotel, makanan, kursi'],['Dekorasi & bunga',24,'Gereja dan resepsi'],['Busana & MUA',24,'Pengantin dan keluarga inti'],['Foto & video',27,'Prewed, hari H, album'],['Hiburan & liturgi musik',12,'MC, band, paduan suara'],['Cincin & seserahan',24,'Cincin kawin, hantaran'],['Gereja & administrasi',6,'Donasi paroki, KPP, dokumen, Dukcapil'],['Undangan & souvenir',12,'Cetak, digital, souvenir'],['Akomodasi & transport',6,'Keluarga luar kota'],['Cadangan 10%',30,'Biaya tak terduga']];
+const $=s=>document.querySelector(s),rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function hdr(){let h=$('#hdate').value,d=h?new Date(h+'T00:00:00'):null;let s='<div class="gh" style="text-align:left">Tugas</div>';
+ for(let i=12;i>=0;i--){let l=i==0?'<span class="hday">H</span>':'-'+i;if(d){let x=new Date(d);x.setMonth(x.getMonth()-i);l+='<br>'+MON[x.getMonth()]}s+=`<div class="gh">${l}</div>`}
+ return s+'<div class="gh">+Sipil</div>'}
+function gantt(){let s=hdr();PH.forEach(p=>{s+=`<div class="gp" style="color:${p.c}">${p.n} <span style="color:var(--mute);font-weight:400">· ${p.m}</span></div>`;
+ p.t.forEach(t=>{let a=12-t[1],b=12-t[2];if(t[2]<0.01&&t[1]==0)a=b=13;if(t[1]<1&&t[1]>0){a=b=12}
+ s+=`<div class="gl">${t[0]}</div>`;
+ for(let i=0;i<14;i++){let on=i>=Math.min(a,b)&&i<=Math.max(a,b);if(t[1]==0.3){on=i==12}
+ s+=`<div class="gc">${on?`<div class="bar" style="background:${p.c}"></div>`:''}</div>`}})});
+ $('#gantt').innerHTML=s}
+function budget(){let g=+$('#guests').value;$('#gv').textContent=g;$('#sGuest').textContent=g;
+ let vk=BUD[0][1]*1e6,pax=vk/g;$('#sPax').textContent=rp(pax/1000)+'rb'.replace('Rp','');$('#sPax').textContent='Rp'+Math.round(pax/1000)+'rb';
+ let max=135;$('#bud').innerHTML=BUD.map(b=>`<div class="row"><div>${b[0]}<small>${b[2]}</small></div><div class="t"><i style="width:${b[1]/max*100}%"></i></div><div class="n"><b>${rp(b[1]*1e6)}</b><small>${Math.round(b[1]/3)}%</small></div></div>`).join('')+
+ `<p style="color:var(--mute);margin:8px 0 0;font-size:13px">Dengan ${g} tamu, venue+katering Rp135 jt berarti ${rp(pax)} per tamu. Patokan gedung all-in: Rp250-450rb, hotel: Rp450-800rb.</p>`}
+let st={};try{st=JSON.parse(localStorage.getItem('ck')||'{}')}catch(e){}
+function ck(){let tot=0,dn=0;$('#cklist').innerHTML=CK.map((p,pi)=>{let d=p[2].filter((_,i)=>st[pi+'-'+i]).length;tot+=p[2].length;dn+=d;
+ return `<div class="card ph" style="--c:${p[1]}"><h3>${p[0]} <span style="color:var(--mute);font-weight:400;font-size:13px">${d}/${p[2].length}</span></h3><div class="prog"><i style="width:${d/p[2].length*100}%"></i></div>`+
+ p[2].map((t,i)=>`<label class="ck ${st[pi+'-'+i]?'d':''}"><input type="checkbox" data-k="${pi}-${i}" ${st[pi+'-'+i]?'checked':''}><span>${t}</span></label>`).join('')+'</div>'}).join('');
+ $('#sDone').textContent=Math.round(dn/tot*100)+'%';
+ document.querySelectorAll('#cklist input').forEach(e=>e.onchange=()=>{st[e.dataset.k]=e.checked;try{localStorage.setItem('ck',JSON.stringify(st))}catch(x){}ck()})}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
+$('#hdate').onchange=()=>{gantt();$('#hnote').textContent=$('#hdate').value?'':'contoh: Sabtu 27 Nov 2027'};
+$('#guests').oninput=budget;gantt();budget();ck();
+</script>
+</body>
+</html>
