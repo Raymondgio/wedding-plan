@@ -177,5 +177,61 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#hdate').onchange=()=>{gantt();$('#hnote').textContent=$('#hdate').value?'':'contoh: Sabtu 4 Des 2027'};
 $('#guests').oninput=budget;gantt();budget();ck();
 </script>
+<script>
+/* Tab tabel ala spreadsheet: data tersimpan di browser (localStorage), bukan di repo. */
+(function(){
+const SH={
+ gs:{t:'Tamu & RSVP',note:'Data tamu hanya tersimpan di browser ini (tidak masuk GitHub). Untuk berbagi dengan Valen: Salin CSV lalu tempel di perangkatnya lewat Impor.',
+  cols:[['Nama','t'],['Sisi','s',['Ray','Valen','Bersama']],['Kelompok','s',['Keluarga','Teman','Kerja','Gereja','Lainnya']],['Jml orang','n'],['Status','s',['Belum diundang','Diundang','Hadir','Tidak hadir']],['Catatan','t']],
+  blank:['','Ray','Keluarga',1,'Belum diundang',''],
+  sum:rows=>{const p=rows.reduce((a,r)=>a+(+r[3]||0),0),h=rows.filter(r=>r[4]==='Hadir').reduce((a,r)=>a+(+r[3]||0),0);return p+' orang terdaftar · '+h+' konfirmasi hadir · target ±250'}},
+ ss:{t:'Sangjit & Seserahan',note:'Daftar awal hanya contoh. Sesuaikan dengan adat dan kesepakatan kedua keluarga.',
+  cols:[['Barang / acara','t'],['Jenis','s',['Sangjit','Seserahan','Mahar / cincin','Lainnya']],['Vendor / sumber','t'],['Harga (Rp)','n'],['Status','s',['Belum','Dicari','Dipesan','Lunas','Selesai']]],
+  blank:['','Seserahan','',0,'Belum'],
+  seed:[['Cincin','Mahar / cincin','',0,'Belum'],['Perhiasan emas','Seserahan','',0,'Belum'],['Uang susu / angpao','Sangjit','',0,'Belum'],['Kue & hantaran sangjit','Sangjit','',0,'Belum'],['Set teh untuk tea pai','Sangjit','',0,'Belum'],['Pakaian & perlengkapan','Seserahan','',0,'Belum']],
+  sum:rows=>'Total harga: '+rp(rows.reduce((a,r)=>a+(+r[3]||0),0))},
+ rd:{t:'Rundown',note:'Jam di bawah hanya contoh. Susun ulang setelah gereja dan venue pasti.',
+  cols:[['Jam','t'],['Acara','t'],['Penanggung jawab','t'],['Catatan','t']],blank:['','','',''],
+  seed:[['08:00','Persiapan & rias','Keluarga / MUA',''],['09:30','Tea pai (jika dipakai)','Keluarga',''],['11:00','Pemberkatan di gereja','Pastor',''],['13:00','Foto keluarga','Fotografer',''],['18:00','Resepsi dimulai','MC / WO','']],
+  sort:0,sum:rows=>rows.length+' acara'},
+ tk:{t:'Tracker Biaya',note:'Catat harga deal dan pembayaran tiap vendor. Estimasi awal ada di tab Budget.',
+  cols:[['Pos','t'],['Vendor','t'],['Harga deal (Rp)','n'],['Sudah dibayar (Rp)','n'],['Jatuh tempo','t']],blank:['','',0,0,''],
+  seed:[['Venue + katering','',0,0,''],['Foto & video','',0,0,''],['MUA & busana','',0,0,''],['Dekorasi','',0,0,'']],
+  sum:rows=>{const d=rows.reduce((a,r)=>a+(+r[2]||0),0),p=rows.reduce((a,r)=>a+(+r[3]||0),0);return 'Deal '+rp(d)+' · dibayar '+rp(p)+' · sisa '+rp(d-p)+' · dari budget Rp300.000.000'}}
+};
+const el=(t,a,...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a||{}))x==='on'?Object.entries(v).forEach(([ev,f])=>e.addEventListener(ev,f)):x in e?e[x]=v:e.setAttribute(x,v);k.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e};
+const key=k=>'ws_'+k;
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(key(k)));if(Array.isArray(v))return v}catch(e){}return null};
+const store=(k,v)=>{try{localStorage.setItem(key(k),JSON.stringify(v))}catch(e){}};
+const csv=(rows,cols)=>[cols.map(c=>c[0]),...rows].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+function parseCsv(s){const out=[];let r=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;r.push(f);f='';out.push(r);r=[]}else f+=c}if(f||r.length){r.push(f);out.push(r)}return out.filter(r=>r.some(x=>x))}
+const nav=document.getElementById('tabs'),wrap=document.querySelector('.wrap');
+Object.entries(SH).forEach(([k,c])=>{
+ const btn=el('button',{'data-t':'ws_'+k},c.t);nav.append(btn);
+ const sec=el('section',{id:'ws_'+k});wrap.append(sec);
+ let rows=load(k)||(c.seed||[]).map(r=>r.slice());
+ const body=el('tbody'),sum=el('p',{style:'color:var(--mute);margin:8px 0'}),io=el('textarea',{rows:5,style:'width:100%;display:none;margin-top:8px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)',placeholder:'Tempel CSV di sini lalu klik Impor'});
+ const save=()=>{store(k,rows);sum.textContent=c.sum(rows)};
+ const draw=()=>{
+  const list=rows.map((r,i)=>({r,i}));if(c.sort!=null)list.sort((a,b)=>String(a.r[c.sort]).localeCompare(String(b.r[c.sort])));
+  body.replaceChildren(...list.map(({r,i})=>el('tr',{},...c.cols.map((col,j)=>{
+   let inp;if(col[1]==='s'){inp=el('select',{},...col[2].map(o=>el('option',{value:o,selected:o===r[j]},o)));inp.addEventListener('change',()=>{r[j]=inp.value;save()})}
+   else{inp=el('input',{type:col[1]==='n'?'number':'text',value:r[j]});if(col[1]==='n')inp.min=0;inp.addEventListener('change',()=>{r[j]=col[1]==='n'?+inp.value:inp.value;save();if(c.sort===j)draw()})}
+   inp.setAttribute('aria-label',col[0]);inp.style.cssText='width:100%;min-width:'+(col[1]==='n'?'90px':'110px')+';padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit';
+   return el('td',{style:'padding:3px'},inp)}),el('td',{},el('button',{title:'Hapus baris','aria-label':'Hapus baris',style:'border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px',on:{click:()=>{rows.splice(i,1);save();draw()}}},'×')))));
+  save()};
+ const bar=el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'},
+  el('button',{style:'padding:7px 14px;border-radius:99px;border:0;background:var(--accent);color:#fff;cursor:pointer;font:inherit',on:{click:()=>{rows.push(c.blank.slice());draw()}}},'+ Tambah baris'),
+  ...[['Salin CSV',()=>{io.style.display='block';io.value=csv(rows,c.cols);io.select();try{navigator.clipboard.writeText(io.value)}catch(e){}}],
+      ['Impor CSV',()=>{if(io.style.display==='none'||!io.value.trim()){io.style.display='block';io.value='';io.focus();return}const p=parseCsv(io.value);if(p.length){const hd=p[0][0]===c.cols[0][0]?1:0;rows=p.slice(hd).map(r=>c.cols.map((col,j)=>col[1]==='n'?+r[j]||0:r[j]||''));draw()}io.style.display='none'}]]
+   .map(([l,f])=>el('button',{style:'padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit',on:{click:f}},l)));
+ sec.append(el('div',{class:'card'},el('h2',{},c.t),el('p',{style:'color:var(--mute);margin:0 0 8px;font-size:13px'},c.note),sum,
+  el('div',{class:'gscroll'},el('table',{style:'width:100%;border-collapse:collapse'},el('thead',{},el('tr',{},...c.cols.map(x=>el('th',{style:'text-align:left;font-size:12px;color:var(--mute);padding:4px'},x[0])),el('th'))),body)),bar,io));
+ draw();
+ btn.addEventListener('click',()=>{document.querySelectorAll('#tabs button,section').forEach(x=>x.classList.remove('on'));btn.classList.add('on');sec.classList.add('on')});
+});
+function rp(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')}
+})();
+</script>
 </body>
 </html>
