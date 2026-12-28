@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maket 3D rumah Freja</title>
+<meta name="claude:search" content="Maket 3D sederhana sebuah rumah tiga level. Putar model, pilih lantai, klik ruangan untuk melihat ukuran, foto dan catatan. Ukuran yang belum diukur ditandai tanda tanya.">
+<style>
+/* layout: 3D stage with floor tabs, side panel (stacks under stage on phone) */
+:root{--bg:#eef0ec;--panel:#fff;--ink:#1d2421;--mut:#66706a;--line:#d5dad4;--acc:#1f6f5c;--q:#b4520a;--qbg:#fff1e2;--stage:#e3e7e1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141816;--panel:#1c2220;--ink:#e6ebe7;--mut:#97a29c;--line:#313a36;--acc:#5cc2a6;--q:#ffab5e;--qbg:#3a2a18;--stage:#101412;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141816;--panel:#1c2220;--ink:#e6ebe7;--mut:#97a29c;--line:#313a36;--acc:#5cc2a6;--q:#ffab5e;--qbg:#3a2a18;--stage:#101412;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:1fr 360px;grid-template-rows:auto 1fr;grid-template-areas:"h h" "s p"}
+header{grid-area:h;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:17px;margin:0}
+header small{color:var(--mut);display:block}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stage{grid-area:s;position:relative;background:var(--stage);overflow:hidden;min-height:0;min-width:0;touch-action:none}
+canvas{display:block}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:11px;line-height:1.25;text-align:center;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:2px 6px;opacity:.93}
+.tag b{display:block;font-size:12px}
+.tag.on{border-color:var(--acc);border-width:2px}
+.q{color:var(--q);font-weight:700}
+#hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut)}
+aside{grid-area:p;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;min-width:0}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:13px;margin:16px 0 4px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td{border-bottom:1px solid var(--line);padding:4px 0;vertical-align:top}
+td+td{text-align:right;white-space:nowrap;padding-left:8px}
+.miss{background:var(--qbg);color:var(--q);font-weight:700;border-radius:4px;padding:0 6px}
+.warn{background:var(--qbg);border-left:4px solid var(--q);padding:8px 10px;margin:10px 0;border-radius:4px}
+figure{margin:10px 0}img{width:100%;border-radius:6px;display:block}figcaption{font-size:12px;color:var(--mut)}
+@media(max-width:760px){body{height:auto;grid-template-columns:1fr;grid-template-rows:auto 62vh auto;grid-template-areas:"h" "s" "p"}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Maket 3D rumah Freja</h1><small>Gambaran high-level. Bentuk dari denah developer, bukan gambar arsitek.</small></div>
+<nav id="tabs" aria-label="Pilih tampilan"></nav>
+</header>
+<main id="stage"><div id="hint">Geser untuk memutar, cubit atau scroll untuk zoom, klik ruangan untuk detail</div></main>
+<aside id="panel" aria-live="polite"></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const S=0.0106; // meter per pixel denah
+const FL={b:{n:'Lantai bawah',left:48,y:0},m:{n:'Mezzanine',left:566,y:3},a:{n:'Lantai atas',left:1103,y:6}};
+const px=(f,x,y)=>[(x-FL[f].left-224)*S,(y-572)*S];
+// r: [x1,y1,x2,y2] piksel denah. est: perkiraan meter. ukur: [nama, cm atau null]. foto: [file, keterangan]
+const R=[
+{id:'taman',f:'b',n:'Taman belakang',c:0x7f9b62,h:1.9,r:[[48,45,496,207],[48,207,250,298]],est:null,
+ ukur:[['Lebar sisi 1',185],['Lebar sisi 2',105],['Panjang total',null],['Tinggi tembok',null]],
+ cat:['Perlu renovasi: tanah terbuka, ranting kering, tanaman liar, satu pohon muda, bambu.','Lapisan bawah tembok belakang pecah dan ada celah dekat tanah.','Fungsi area belum diputuskan.'],
+ foto:[['taman-lebar','Lebar 185 cm'],['pohon','Pohon muda'],['bambu','Bambu dan ranting'],['tembok-bawah','Bagian bawah tembok']]},
+{id:'lorong',f:'b',n:'Pintu belakang',c:0xb9b3ac,r:[[250,210,405,298]],est:null,ukur:[['Lebar lorong pintu',80],['Panjang',null]],foto:[]},
+{id:'kmb',f:'b',n:'Kamar mandi bawah',c:0x8fc3cf,r:[[408,220,485,462]],est:'0,9 x 2,5',ukur:[['Lebar pintu',null]],foto:[['km-bawah','Area shower']]},
+{id:'pantry',f:'b',n:'Pantry',c:0xd8c9ae,r:[[60,308,405,420]],est:null,ukur:[['Meja pantry, panjang x dalam','155 x 54'],['Ceruk samping sink, lebar',72],['Kabinet atas, tinggi dari lantai',null]],foto:[['pantry','Pantry 155 x 54'],['ceruk-sink','Ceruk 72 cm']]},
+{id:'makan',f:'b',n:'Ruang makan',c:0xe0d6c4,r:[[60,420,405,540]],est:null,ukur:[['Meja makan, panjang x lebar','255 x 63'],['Tinggi meja',null]],foto:[['meja-makan','Meja makan']]},
+{id:'tamu',f:'b',n:'Ruang tamu',c:0xcfd3cf,r:[[60,540,360,745]],est:'4,5 x 4,5 (gabung pantry dan makan)',
+ ukur:[['Lebar lantai',260],['Sisi tangga',111],['Dinding TV, lebar x tinggi','140 x 115'],['Sofa, panjang x dalam','155 x 70'],['Kabinet bawah jendela, tinggi x lebar','91 x 53'],['Ambang jendela','140 x 55'],['Kaca sudut',40],['Jendela sempit',55]],
+ cat:['Angka sofa di foto coretan agak susah dibaca, cek ulang.'],foto:[['dinding-tv','Dinding TV dan tangga'],['kabinet-jendela','Kabinet bawah jendela']]},
+{id:'tanggab',f:'b',n:'Tangga',c:0xa9a39b,r:[[360,475,485,745]],est:null,ukur:[['Ceruk dekat tangga, lebar x tinggi','85 x 160'],['Lebar tangga',null],['Tinggi per anak tangga',null]],foto:[['ceruk-tangga','Ceruk 85 x 160']]},
+{id:'teras',f:'b',n:'Teras depan',c:0xc4b8b0,r:[[55,755,255,898]],est:null,ukur:[['Bangku teras, tinggi',35],['Celah bawah bangku',25],['Panjang x lebar teras',null]],foto:[]},
+{id:'carport',f:'b',n:'Carport',c:0x9b8f8c,r:[[260,790,480,1110]],est:null,ukur:[['Tinggi di area carport',55],['Panjang x lebar carport',null]],foto:[['carport','Ukuran 55 cm']]},
+{id:'tdepan',f:'b',n:'Taman depan',c:0x8aa86b,r:[[48,900,258,1110]],est:null,ukur:[['Panjang x lebar',null]],foto:[]},
+{id:'mez',f:'m',n:'Ruang mezzanine',c:0xc99563,r:[[762,222,1000,398]],est:'2,6 x 1,9',ukur:[['Lebar pintu',null]],cat:['Posisi foto ditebak, mohon dikonfirmasi.'],foto:[['mezzanine','Ruang dengan partisi kaca']]},
+{id:'tanggam',f:'m',n:'Tangga',c:0xa9a39b,r:[[865,400,1005,735]],est:null,ukur:[['Lebar tangga',null],['Jumlah anak tangga',null]],foto:[]},
+{id:'kma',f:'a',n:'Kamar mandi atas',c:0x8fc3cf,r:[[1108,330,1235,550]],est:'1,4 x 2,3',ukur:[['Lebar pintu',null]],foto:[['km-atas','Shower dan jendela']]},
+{id:'utama',f:'a',n:'Kamar utama',c:0xc99563,r:[[1115,552,1455,785]],est:'3,6 x 2,4',
+ ukur:[['Meja atau ambalan, panjang',115],['Rak bawah, dalam x tinggi','25 x 35'],['Kabinet, lebar x dalam','68 x 45'],['Lebar pintu',70],['Kasur (sesuai daftar developer)','160 x 200']],
+ cat:['Kabinet, ambalan dan pintu: nama ruangannya ditebak dari foto, mohon dikonfirmasi.'],
+ warn:'PRIORITAS: plafon bernoda melingkar di atas posisi kasur. Dugaan bocor, belum dipastikan. Cek tukang sebelum furniture dan kasur dipasang.',
+ foto:[['noda-kamar','Noda di plafon'],['balkon','Jendela ke balkon'],['kabinet-kamar','Kabinet 68 x 45']]},
+{id:'balkon',f:'a',n:'Balkon',c:0xb9b3ac,r:[[1185,800,1340,885]],est:null,ukur:[['Panjang x lebar',null],['Tinggi pagar',null]],foto:[]},
+{id:'tengah',f:'a',n:'Area tengah',c:0xcfd3cf,r:[[1237,402,1455,548]],est:null,ukur:[['Meja kerja, panjang x lebar',null]],
+ warn:'PRIORITAS: noda cokelat di plafon dekat pintu. Dugaan bocor, belum dipastikan. Lokasi pintunya mohon dikonfirmasi.',foto:[['noda-pintu','Noda dekat pintu']]},
+{id:'anak',f:'a',n:'Kamar anak',c:0xd0a374,r:[[1335,218,1530,385]],est:'2,0 x 1,8',ukur:[['Kasur (sesuai daftar developer)','80 x 200'],['Lebar pintu',null]],foto:[]},
+{id:'tanggaa',f:'a',n:'Tangga',c:0xa9a39b,r:[[1458,402,1555,730],[1245,218,1330,400]],est:null,ukur:[['Lebar tangga',null]],foto:[]}
+];
+// perlengkapan sebagai kotak sederhana: lantai, rect, tinggi m, alas m, warna
+const F=[
+['b',60,532,127,655,.7,0,0x3d6f9e],['b',155,566,200,625,.4,0,0x6b4a35],['b',58,428,317,486,.9,0,0x55585a],['b',196,492,300,528,.5,0,0x77787a],
+['b',60,310,265,362,.9,0,0x4a3326],['b',262,752,408,780,.5,0,0xeeeeea],['b',400,520,410,650,1.1,0,0x4a3326],['b',420,400,472,455,.45,0,0xffffff],['b',346,224,398,290,.9,0,0xdddddd],
+['m',764,228,818,380,1.4,0,0xb08d62],['m',818,362,928,384,.8,0,0xb08d62],
+['a',1118,628,1332,770,.5,0,0xf2eee4],['a',1400,565,1462,705,1.8,0,0xb08d62],['a',1412,708,1462,790,.75,0,0xb08d62],['a',1405,478,1450,548,.75,0,0xb08d62],
+['a',1357,295,1475,380,.45,0,0xf2eee4],['a',1478,225,1528,380,1.6,0,0xb08d62],['a',1112,430,1175,470,.45,0,0xffffff]
+];
+const ALL=Object.keys(FL);
+const stage=document.getElementById('stage'),panel=document.getElementById('panel'),tabs=document.getElementById('tabs');
+let view='all',sel=null,three=null;
+const miss='<span class="miss">?</span>';
+const val=v=>v===null?miss:v+' cm';
+const gaps=r=>[['Panjang x lebar ruang',null],['Tinggi plafon',null]].concat(r.ukur.filter(u=>u[1]===null)).filter(u=>!(r.ukur.some(x=>x[1]!==null&&x[0]===u[0])));
+const isOutdoor=r=>['taman','teras','carport','tdepan','balkon'].includes(r.id);
+const need=r=>gaps(r).filter(u=>!(isOutdoor(r)&&u[0]==='Tinggi plafon')&&!(r.id.startsWith('tangga')&&u[0]!=='Lebar tangga'&&!r.ukur.some(x=>x[0]===u[0])));
+const esc=s=>s;
+function show(id){
+ sel=id;const r=R.find(x=>x.id===id);
+ if(!r){overview();}else{
+  let h='<button id="back">Kembali ke ringkasan</button><h2 style="margin-top:12px">'+r.n+'</h2><div>'+FL[r.f].n+'</div>';
+  if(r.warn)h+='<div class="warn">'+r.warn+'</div>';
+  h+='<h3>Ukuran ruang</h3><table><tr><td>Panjang x lebar (diukur)</td><td>'+miss+'</td></tr>'+(r.est?'<tr><td>Perkiraan dari denah, ±15%</td><td>'+r.est+' m</td></tr>':'')+(isOutdoor(r)?'':'<tr><td>Tinggi plafon</td><td>'+miss+'</td></tr>')+'</table>';
+  h+='<h3>Ukuran yang dicatat</h3><table>'+r.ukur.map(u=>'<tr><td>'+u[0]+'</td><td>'+val(u[1])+'</td></tr>').join('')+'</table>';
+  if(r.cat)h+='<h3>Catatan</h3>'+r.cat.map(c=>'<p>'+c+'</p>').join('');
+  h+='<h3>Foto</h3>'+(r.foto.length?r.foto.map(f=>'<figure><img loading="lazy" src="img/'+f[0]+'.jpg" alt="'+f[1]+'"><figcaption>'+f[1]+'</figcaption></figure>').join(''):'<p>Belum ada foto.</p>');
+  panel.innerHTML=h;document.getElementById('back').onclick=()=>show(null);panel.scrollTop=0;
+ }
+ paint();
+}
+function list(items){return '<table>'+items.map(r=>'<tr><td><button data-r="'+r.id+'">'+r.n+'</button></td><td>'+need(r).length+' '+miss+'</td></tr>').join('')+'</table>'}
+function overview(){
+ let h='<h2>Ringkasan</h2><p>Pilih lantai, lalu klik ruangan di model atau di daftar. Semua angka dalam cm. Tanda '+miss+' berarti belum diukur.</p>';
+ h+='<div class="warn"><b>PRIORITAS:</b> dua noda plafon di lantai atas (dugaan bocor). Lihat <button data-r="utama">Kamar utama</button> dan <button data-r="tengah">Area tengah</button></div>';
+ for(const f of ALL)if(view==='all'||view===f){h+='<h3>'+FL[f].n+': yang perlu diukur</h3>'+list(R.filter(r=>r.f===f))}
+ h+='<h3>Daftar ukur lengkap</h3>'+R.filter(r=>view==='all'||view===r.f).map(r=>'<p><b>'+r.n+'</b><br>'+need(r).map(u=>u[0]+' '+miss).join('<br>')+'</p>').join('');
+ panel.innerHTML=h;panel.scrollTop=0;
+}
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)show(b.dataset.r)});
+for(const [k,n] of [['all','Semua lantai'],...ALL.map(k=>[k,FL[k].n])]){const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.onclick=()=>{view=k;show(null);frame()};tabs.appendChild(b)}
+function paint(){
+ for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.v===view);
+ if(!three)return;
+ for(const k of ALL)three.groups[k].visible=view==='all'||view===k;
+ for(const m of three.floors){const on=m.userData.id===sel;m.material.emissive.setHex(on?0x335544:0);}
+ three.draw();
+}
+let frame=()=>{};
+function init(){
+ if(!window.THREE||!THREE.OrbitControls){stage.insertAdjacentHTML('beforeend','<p style="padding:16px">Model 3D gagal dimuat. Muat ulang halaman; daftar ruangan di samping tetap bisa dipakai.</p>');return}
+ const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(ren.domElement);
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,200),ctl=new THREE.OrbitControls(cam,ren.domElement);
+ ctl.maxPolarAngle=1.45;ctl.minDistance=5;ctl.maxDistance=80;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x777066,.85));const d=new THREE.DirectionalLight(0xffffff,.45);d.position.set(6,14,8);scene.add(d);
+ const groups={},floors=[],tags=[],floorTags=[];
+ const box=(w,h,dp,color,opacity)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),new THREE.MeshLambertMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity>=1}));
+ for(const k of ALL){groups[k]=new THREE.Group();scene.add(groups[k])}
+ function place(f,x1,y1,x2,y2,h,base,color,op=1){const [ax,az]=px(f,x1,y1),[bx,bz]=px(f,x2,y2);const m=box(bx-ax,h,bz-az,color,op);m.position.set((ax+bx)/2,FL[f].y+base+h/2,(az+bz)/2);groups[f].add(m);return m}
+ for(const r of R){
+  r.r.forEach((q,i)=>{const m=place(r.f,...q,.12,-.12,r.c);m.userData.id=r.id;floors.push(m);
+   const [x1,y1,x2,y2]=q,h=r.h||(isOutdoor(r)?0:.9);
+   if(h&&!r.id.startsWith('tangga'))for(const e of[[x1,y1,x2,y1+7],[x1,y2-7,x2,y2],[x1,y1,x1+7,y2],[x2-7,y1,x2,y2]])place(r.f,...e,h,0,0xf4f2ec,.55);
+   if(r.id.startsWith('tangga')){for(let s=0;s<9;s++){const step=(y2-y1)/9,st=place(r.f,x1,y2-step*(s+1),x2,y2-step*s,.1+s*.13,0,0xbdb7ae);st.userData.id=r.id;floors.push(st)}}
+   if(i===0){const [cx,cz]=px(r.f,(x1+x2)/2,(y1+y2)/2);const t=document.createElement('button');t.className='tag';t.innerHTML='<b>'+r.n+(r.warn?' ⚠️':'')+'</b>'+(r.est?'~'+r.est.split(' (')[0]+' m ':'')+'<span class="q">?</span>';t.onclick=()=>show(r.id);stage.appendChild(t);tags.push({t,r,p:new THREE.Vector3(cx,FL[r.f].y+(r.id.startsWith('tangga')?1.4:.6),cz)})}
+  })}
+ for(const [f,x1,y1,x2,y2,h,b,c] of F)place(f,x1,y1,x2,y2,h,b,c);
+ for(const k of ALL){const t=document.createElement('button');t.className='tag';t.innerHTML='<b>'+FL[k].n+(R.some(r=>r.f===k&&r.warn)?' ⚠️':'')+'</b>lihat ruangan';t.onclick=()=>{view=k;show(null);frame()};stage.appendChild(t);floorTags.push({t,p:new THREE.Vector3(-3.3,FL[k].y+.8,k==='b'?1:-1.5)})}
+ function draw(){const w=stage.clientWidth,hh=stage.clientHeight;ren.render(scene,cam);const v=new THREE.Vector3();
+  for(const g of tags){const vis=view===g.r.f;v.copy(g.p).project(cam);g.t.hidden=!vis;g.t.style.left=(v.x+1)/2*w+'px';g.t.style.top=(1-v.y)/2*hh+'px';g.t.classList.toggle('on',g.r.id===sel)}
+  for(const g of floorTags){v.copy(g.p).project(cam);g.t.hidden=view!=='all';g.t.style.left=Math.max(60,(v.x+1)/2*w)+'px';g.t.style.top=(1-v.y)/2*hh+'px'}}
+ three={groups,floors,draw};
+ frame=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const y=view==='all'?3:FL[view].y,dist=(view==='all'?27:21)*Math.max(1,.85/cam.aspect);
+  ctl.target.set(0,y,view==='all'||view==='b'?0:-1);const dir=view==='all'?new THREE.Vector3(.95,.62,.55):new THREE.Vector3(.28,1,.62);cam.position.copy(dir.normalize().multiplyScalar(dist).add(ctl.target));ctl.update();draw()};
+ ctl.addEventListener('change',draw);
+ const ray=new THREE.Raycaster();let down=null;
+ ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=ren.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);const hit=ray.intersectObjects(floors).find(h=>h.object.parent.visible);if(hit)show(hit.object.userData.id)});
+ addEventListener('resize',()=>frame());
+}
+init();show(null);frame();
+</script>
+</body>
+</html>
